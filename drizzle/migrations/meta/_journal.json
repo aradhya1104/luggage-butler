@@ -36,6 +36,13 @@
       "when": 1794174989604,
       "tag": "0004_partner_customer_contacts",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796748428041,
+      "tag": "0005_restrict_partner_photo_reads",
+      "breakpoints": true
     }
   ]
 }
