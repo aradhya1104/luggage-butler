@@ -204,6 +204,7 @@ const PartnerPortal = () => {
   const save = async () => {
     const err = validate();
     if (err) return toast({ title: err, variant: "destructive" });
+    if (!partner && !photoFile) return toast({ title: "Please upload your profile photo to register", variant: "destructive" });
     if (!userId) return;
     setSaving(true);
     let error: string | null = null;
@@ -333,7 +334,7 @@ const PartnerPortal = () => {
       {!partner && (
         <div className="grid sm:grid-cols-2 gap-4">
           <div className="space-y-2">
-            <Label>Profile photo</Label>
+            <Label>Profile photo *</Label>
             <div className="flex items-center gap-3">
               <Avatar className="h-12 w-12 shrink-0">
                 {photoPreviewUrl && <AvatarImage src={photoPreviewUrl} alt="Selected profile photo" />}
@@ -355,7 +356,7 @@ const PartnerPortal = () => {
             </label>
           </div>
           <p className="text-xs text-muted-foreground sm:col-span-2">
-            Optional — you can also add these later from your partner dashboard. Documents stay private; only you and Luggo admins can see them.
+            Profile photo is required. Aadhaar is optional and can be added later. Documents stay private; only you and Luggo admins can see them.
           </p>
         </div>
       )}
