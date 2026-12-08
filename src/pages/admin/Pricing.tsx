@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,7 +16,30 @@ const Pricing = () => {
   const { toast } = useToast();
   const qc = useQueryClient();
 
+  const [newLabel, setNewLabel] = useState("");
+  const [newPrice, setNewPrice] = useState("");
+  const [newBags, setNewBags] = useState("1");
+  const [adding, setAdding] = useState(false);
+
   useEffect(() => { if (data) setRows(data); }, [data]);
+
+  const add = async () => {
+    const label = newLabel.trim();
+    const price = Number(newPrice);
+    const bags = Number(newBags);
+    if (!label || !Number.isInteger(price) || price < 1 || price > 100000 || !Number.isInteger(bags) || bags < 1 || bags > 10)
+      return toast({ title: "Enter a name, a price between ₹1 and ₹1,00,000 and 1–10 bags", variant: "destructive" });
+    const slug = label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 20) || "item";
+    const option_key = `${slug}_${Date.now().toString(36).slice(-6)}`;
+    const sort_order = Math.max(0, ...rows.map((r) => r.sort_order)) + 1;
+    setAdding(true);
+    const { error } = await supabase.from("luggage_prices").insert({ option_key, label, price, bags, sort_order, active: true });
+    setAdding(false);
+    if (error) return toast({ title: "Could not add category", description: error.message, variant: "destructive" });
+    setNewLabel(""); setNewPrice(""); setNewBags("1");
+    await qc.invalidateQueries({ queryKey: ["luggage-prices"] });
+    toast({ title: `${label} added` });
+  };
 
   const update = (key: string, patch: Partial<LuggagePrice>) =>
     setRows((r) => r.map((row) => (row.option_key === key ? { ...row, ...patch } : row)));
@@ -52,6 +75,15 @@ const Pricing = () => {
             ))}
             <p className="text-xs text-muted-foreground">New prices apply to new bookings right away. Existing bookings keep the price they were booked at.</p>
             <Button onClick={save} disabled={saving}>{saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}Save prices</Button>
+            <div className="border-t border-border pt-4 space-y-3">
+              <p className="text-sm font-semibold">Add a new category</p>
+              <div className="grid gap-3 sm:grid-cols-[1fr_120px_100px_auto] items-end">
+                <div className="space-y-1"><label htmlFor="new-cat-name" className="text-xs text-muted-foreground">Name</label><Input id="new-cat-name" placeholder="e.g. Suitcase (Large)" maxLength={60} value={newLabel} onChange={(e) => setNewLabel(e.target.value)} /></div>
+                <div className="space-y-1"><label htmlFor="new-cat-price" className="text-xs text-muted-foreground">Price (₹)</label><Input id="new-cat-price" type="number" min={1} value={newPrice} onChange={(e) => setNewPrice(e.target.value)} /></div>
+                <div className="space-y-1"><label htmlFor="new-cat-bags" className="text-xs text-muted-foreground">Bags</label><Input id="new-cat-bags" type="number" min={1} max={10} value={newBags} onChange={(e) => setNewBags(e.target.value)} /></div>
+                <Button variant="outline" onClick={add} disabled={adding}>{adding ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Plus className="h-4 w-4 mr-2" />}Add</Button>
+              </div>
+            </div>
           </div>
         )}
       </div>
