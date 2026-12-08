@@ -19,6 +19,7 @@ import AdminOverview from "./pages/admin/Overview";
 import AdminBookingsPage from "./pages/admin/Bookings";
 import AdminPartnersPage from "./pages/admin/Partners";
 import AdminStoragePage from "./pages/admin/Storage";
+import AdminPricingPage from "./pages/admin/Pricing";
 
 const queryClient = new QueryClient();
 
@@ -43,6 +44,7 @@ const App = () => (
             <Route path="bookings" element={<AdminBookingsPage />} />
             <Route path="partners" element={<AdminPartnersPage />} />
             <Route path="storage" element={<AdminStoragePage />} />
+            <Route path="pricing" element={<AdminPricingPage />} />
           </Route>
           <Route path="/partner" element={<PartnerPortal />} />
           <Route path="/partner/login" element={<Auth portal="partner" />} />

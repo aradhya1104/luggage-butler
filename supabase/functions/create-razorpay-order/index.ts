@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { resolveLuggagePrice } from "../_shared/luggage-pricing.ts";
 import { z } from "npm:zod@3.22.4";
 import { pickupCoordinateFields, deliveryCoordinateFields } from "../_shared/pickup-coordinates.ts";
 import { validateBookingDates } from "../_shared/booking-dates.ts";
@@ -21,6 +22,7 @@ const createOrderSchema = z.object({
   dropOffDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format (YYYY-MM-DD)"),
   pickupDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format (YYYY-MM-DD)"),
   numberOfBags: z.number().int("Number of bags must be an integer").min(1, "At least 1 bag required").max(10, "Maximum 10 bags allowed"),
+  luggageOption: z.string().max(30).optional().nullable(),
   idempotencyKey: z.string().min(8).max(100).optional().nullable(),
   pickupTime: z.string().regex(/^\d{2}:\d{2}$/, "Invalid time format (HH:MM)").optional().nullable(),
   deliveryTime: z.string().regex(/^\d{2}:\d{2}$/, "Invalid time format (HH:MM)").optional().nullable(),
@@ -38,13 +40,6 @@ const failPaymentSchema = z.object({
   reason: z.string().max(200).optional().nullable(),
 });
 
-// Calculate price based on number of bags
-function calculatePrice(bags: number): number {
-  if (bags <= 1) return 300;
-  if (bags === 2) return 500;
-  if (bags === 3) return 800;
-  return 1200; // 4 or more bags
-}
 
 // Generate unique tracking ID
 function generateTrackingId(): string {
@@ -131,7 +126,7 @@ Deno.serve(async (req) => {
         );
       }
 
-      const { pickupLocation, deliveryLocation, dropOffDate, pickupDate, numberOfBags, idempotencyKey, pickupTime, deliveryTime } = parseResult.data;
+      const { pickupLocation, deliveryLocation, dropOffDate, pickupDate, numberOfBags: requestedBags, luggageOption, idempotencyKey, pickupTime, deliveryTime } = parseResult.data;
 
       let coordinateFields;
       try { coordinateFields = { ...pickupCoordinateFields(body.pickupLatitude, body.pickupLongitude), ...deliveryCoordinateFields(body.deliveryLatitude, body.deliveryLongitude) }; }
@@ -147,7 +142,10 @@ Deno.serve(async (req) => {
       }
 
       // Amount is ALWAYS derived server-side from the bag count.
-      const amount = calculatePrice(numberOfBags);
+      const priced = await resolveLuggagePrice(supabaseClient, luggageOption, requestedBags);
+      if (!priced) return new Response(JSON.stringify({ error: "This luggage option is not available" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      const amount = priced.amount;
+      const numberOfBags = priced.bags;
 
       // ---- SERVER-SIDE IDEMPOTENCY -------------------------------------
       // Repeated Pay clicks for the same checkout attempt carry the same
@@ -254,6 +252,7 @@ Deno.serve(async (req) => {
             drop_off_date: dropOffDate,
             pickup_date: pickupDate,
             number_of_bags: numberOfBags,
+            luggage_option: priced.option,
             pickup_time: pickupTime || null,
             delivery_time: deliveryTime || null,
             amount: amount,

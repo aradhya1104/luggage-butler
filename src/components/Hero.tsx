@@ -1,3 +1,4 @@
+import { useLuggagePrices, FALLBACK_PRICES } from "@/hooks/useLuggagePrices";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ const Hero = () => {
   const [dropOffDate, setDropOffDate] = useState("");
   const [pickupDate, setPickupDate] = useState("");
   const [numberOfBags, setNumberOfBags] = useState("1");
+  const { data: prices } = useLuggagePrices();
   const [pickupTime, setPickupTime] = useState("");
   const [deliveryTime, setDeliveryTime] = useState("");
 
@@ -34,7 +36,7 @@ const Hero = () => {
       delivery: deliveryLocation,
       dropOff: dropOffDate,
       pickupDate: pickupDate,
-      bags: numberOfBags.replace(/\D/g, "") || "1",
+      option: numberOfBags,
       pickupTime,
       deliveryTime,
     });
@@ -218,16 +220,15 @@ const Hero = () => {
 
                 {/* Number of Bags */}
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-foreground">Number of Bags</label>
+                  <label className="text-sm font-medium text-foreground">Luggage</label>
                   <select 
                     value={numberOfBags}
                     onChange={(e) => setNumberOfBags(e.target.value)}
                     className="w-full px-4 py-3 rounded-lg border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all"
                   >
-                  <option value="1">1 Bag - ₹300</option>
-                    <option value="2">2 Bags - ₹500</option>
-                    <option value="3">3 Bags - ₹800</option>
-                    <option value="4">4+ Bags - ₹1,200</option>
+                    {(prices ?? FALLBACK_PRICES).filter((p) => p.active).map((p) => (
+                      <option key={p.option_key} value={p.option_key}>{p.label} - ₹{p.price.toLocaleString("en-IN")}</option>
+                    ))}
                   </select>
                 </div>
 

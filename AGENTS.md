@@ -14,3 +14,4 @@
 - Handover codes live in a no-client-access table and are returned only by role-filtered RPCs; verification and status enforcement are transactional database operations to prevent browser or admin bypass.
 - Realtime handover notifications contain no OTPs; dashboards re-fetch authorized data on notification, resume, and bounded polling to recover missed mobile events.
 - Luggage pickup photos: private luggage-photos bucket with {booking_id}/ folders; only the active assigned partner uploads after pickup OTP is verified, and admins plus the current assigned partner read them, so customers and past agents never see them.
+- Luggage prices live in the luggage_prices table (admin-edited); both checkout functions price bookings via supabase/functions/_shared/luggage-pricing.ts so the browser never sets the amount.

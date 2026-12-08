@@ -148,6 +148,7 @@ export type Database = {
           drop_off_date: string
           id: string
           idempotency_key: string | null
+          luggage_option: string | null
           number_of_bags: number
           pickup_date: string
           pickup_latitude: number | null
@@ -171,6 +172,7 @@ export type Database = {
           drop_off_date: string
           id?: string
           idempotency_key?: string | null
+          luggage_option?: string | null
           number_of_bags?: number
           pickup_date: string
           pickup_latitude?: number | null
@@ -193,6 +195,7 @@ export type Database = {
           drop_off_date?: string
           id?: string
           idempotency_key?: string | null
+          luggage_option?: string | null
           number_of_bags?: number
           pickup_date?: string
           pickup_latitude?: number | null
@@ -414,6 +417,37 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      luggage_prices: {
+        Row: {
+          active: boolean
+          bags: number
+          label: string
+          option_key: string
+          price: number
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          bags?: number
+          label: string
+          option_key: string
+          price: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          bags?: number
+          label?: string
+          option_key?: string
+          price?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
       }
       partner_documents: {
         Row: {

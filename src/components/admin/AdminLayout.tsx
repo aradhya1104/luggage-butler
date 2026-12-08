@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { LayoutGrid, Loader2, LogOut, Luggage, Menu, Shield, Users, Warehouse, X } from "lucide-react";
+import { LayoutGrid, Loader2, LogOut, Luggage, Menu, Shield, Users, Warehouse, X, IndianRupee } from "lucide-react";
 
 interface AdminAuth {
   isSuperAdmin: boolean;
@@ -16,6 +16,7 @@ const NAV = [
   { to: "/admin/dashboard/bookings", label: "Bookings", icon: Luggage, end: false },
   { to: "/admin/dashboard/partners", label: "Delivery Partners", icon: Users, end: false },
   { to: "/admin/dashboard/storage", label: "Storage Inventory", icon: Warehouse, end: false },
+  { to: "/admin/dashboard/pricing", label: "Pricing", icon: IndianRupee, end: false },
 ];
 
 const Logo = () => (

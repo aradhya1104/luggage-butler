@@ -1,3 +1,4 @@
+import { useLuggagePrices, FALLBACK_PRICES } from "@/hooks/useLuggagePrices";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -24,16 +25,6 @@ declare global {
   }
 }
 
-const PRICING: Record<number, number> = {
-  1: 300,
-  2: 500,
-  3: 800,
-};
-
-function getPrice(bags: number): number {
-  if (bags >= 4) return 1200;
-  return PRICING[bags] || 300;
-}
 
 const Booking = () => {
   const [searchParams] = useSearchParams();
@@ -59,11 +50,15 @@ const Booking = () => {
   const deliveryLocation = searchParams.get("delivery") || "";
   const dropOffDate = searchParams.get("dropOff") || "";
   const pickupDate = searchParams.get("pickupDate") || "";
-  const numberOfBags = parseInt(searchParams.get("bags") || "1");
+  const { data: prices } = useLuggagePrices();
+  const luggageOption = searchParams.get("option") || String(Math.min(Math.max(parseInt(searchParams.get("bags") || "1") || 1, 1), 4));
+  const selectedPrice = (prices ?? FALLBACK_PRICES).find((p) => p.option_key === luggageOption) ?? FALLBACK_PRICES[0];
+  const numberOfBags = selectedPrice.bags;
+  const luggageLabel = selectedPrice.label;
   const pickupTime = searchParams.get("pickupTime") || "";
   const deliveryTime = searchParams.get("deliveryTime") || "";
 
-  const amount = getPrice(numberOfBags);
+  const amount = selectedPrice.price;
 
   const profileReady = !checkingAuth && !loadingProfile;
   const hasPhone = !!(userProfile?.phone?.trim());
@@ -267,6 +262,7 @@ const Booking = () => {
           dropOffDate,
           pickupDate,
           numberOfBags,
+          luggageOption,
           pickupTime: pickupTime || null,
           deliveryTime: deliveryTime || null,
         },
@@ -334,6 +330,7 @@ const Booking = () => {
           dropOffDate,
           pickupDate,
           numberOfBags,
+          luggageOption,
           pickupTime: pickupTime || null,
           deliveryTime: deliveryTime || null,
           idempotencyKey: attemptKeyRef.current,
@@ -598,8 +595,8 @@ const Booking = () => {
               <div className="flex items-start gap-3">
                 <Briefcase className="w-5 h-5 text-primary mt-0.5" />
                 <div>
-                  <p className="text-sm text-muted-foreground">Number of Bags</p>
-                  <p className="font-medium">{numberOfBags} {numberOfBags === 1 ? "Bag" : "Bags"}</p>
+                  <p className="text-sm text-muted-foreground">Luggage</p>
+                  <p className="font-medium">{luggageLabel}</p>
                 </div>
               </div>
             </CardContent>
@@ -613,7 +610,7 @@ const Booking = () => {
               <div className="space-y-3">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">
-                    Storage ({numberOfBags} {numberOfBags === 1 ? "bag" : "bags"})
+                    Storage ({luggageLabel})
                   </span>
                   <span>₹{amount}</span>
                 </div>

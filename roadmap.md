@@ -11,3 +11,4 @@
 - [x] Implement secure opposite-dashboard pickup and delivery OTPs, expiry, lockouts, audit history, and handover status enforcement.
 - [x] Connect customer, partner, and admin OTP controls with live updates; verify both server-side handovers in isolated transactions and live dashboard arrival/code visibility on desktop and mobile.
 - [ ] Verify both handovers through two distinct signed-in live accounts; blocked because the available customer and assigned partner are the same account, which correctly cannot verify its own pickup.
+- [x] Admin luggage pricing editor + Shopping Bag option

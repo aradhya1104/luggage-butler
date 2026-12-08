@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { resolveLuggagePrice } from "../_shared/luggage-pricing.ts";
 import { z } from "npm:zod@3.22.4";
 import { pickupCoordinateFields, deliveryCoordinateFields } from "../_shared/pickup-coordinates.ts";
 import { validateBookingDates } from "../_shared/booking-dates.ts";
@@ -18,16 +19,11 @@ const schema = z.object({
   dropOffDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   pickupDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   numberOfBags: z.number().int().min(1).max(10),
+  luggageOption: z.string().max(30).optional().nullable(),
   pickupTime: z.string().regex(/^\d{2}:\d{2}$/).optional().nullable(),
   deliveryTime: z.string().regex(/^\d{2}:\d{2}$/).optional().nullable(),
 });
 
-function calculatePrice(bags: number): number {
-  if (bags <= 1) return 300;
-  if (bags === 2) return 500;
-  if (bags === 3) return 800;
-  return 1200;
-}
 
 function generateTrackingId(): string {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -61,7 +57,7 @@ Deno.serve(async (req) => {
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
-    const { pickupLocation, deliveryLocation, dropOffDate, pickupDate, numberOfBags, pickupTime, deliveryTime } = parsed.data;
+    const { pickupLocation, deliveryLocation, dropOffDate, pickupDate, numberOfBags: requestedBags, luggageOption, pickupTime, deliveryTime } = parsed.data;
 
     let coordinateFields;
     try { coordinateFields = { ...pickupCoordinateFields(body.pickupLatitude, body.pickupLongitude), ...deliveryCoordinateFields(body.deliveryLatitude, body.deliveryLongitude) }; }
@@ -73,7 +69,10 @@ Deno.serve(async (req) => {
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
-    const amount = calculatePrice(numberOfBags);
+    const priced = await resolveLuggagePrice(supabaseClient, luggageOption, requestedBags);
+      if (!priced) return new Response(JSON.stringify({ error: "This luggage option is not available" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      const amount = priced.amount;
+      const numberOfBags = priced.bags;
     const trackingId = generateTrackingId();
 
     const { data: booking, error: bookingError } = await supabaseClient
@@ -86,6 +85,7 @@ Deno.serve(async (req) => {
         drop_off_date: dropOffDate,
         pickup_date: pickupDate,
         number_of_bags: numberOfBags,
+            luggage_option: priced.option,
         pickup_time: pickupTime || null,
         delivery_time: deliveryTime || null,
         amount,
