@@ -375,6 +375,46 @@ export type Database = {
         }
         Relationships: []
       }
+      luggage_photos: {
+        Row: {
+          booking_id: string
+          created_at: string
+          file_path: string
+          id: string
+          partner_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id: string
+          created_at?: string
+          file_path: string
+          id?: string
+          partner_id: string
+        }
+        Update: {
+          booking_id?: string
+          created_at?: string
+          file_path?: string
+          id?: string
+          partner_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "luggage_photos_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "luggage_photos_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       partner_documents: {
         Row: {
           created_at: string
@@ -554,6 +594,7 @@ export type Database = {
         }
         Returns: Json
       }
+      can_upload_luggage_photo: { Args: { _booking: string }; Returns: boolean }
       get_booking_by_tracking_id: {
         Args: { p_tracking_id: string }
         Returns: {
@@ -604,6 +645,7 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
+      is_assigned_partner: { Args: { _booking: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user" | "super_admin"

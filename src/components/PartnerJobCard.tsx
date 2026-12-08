@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
 import type { Tables } from "@/integrations/supabase/types";
 import BookingHandover from "@/components/BookingHandover";
+import LuggagePhotos from "@/components/LuggagePhotos";
 
 export type PartnerJob = Pick<Tables<"bookings">, "id" | "tracking_id" | "pickup_location" | "delivery_location" | "pickup_date" | "pickup_time" | "drop_off_date" | "delivery_time" | "status" | "number_of_bags" | "amount"> & Partial<Pick<Tables<"bookings">, "pickup_latitude" | "pickup_longitude" | "delivery_latitude" | "delivery_longitude">> & { customer_name?: string | null; customer_phone?: string | null };
 
@@ -26,7 +27,7 @@ const mapsUrl = (address: string, lat?: number | null, lng?: number | null) =>
 const directionsUrl = (address: string, lat?: number | null, lng?: number | null) =>
   `https://www.google.com/maps/dir/?api=1&destination=${lat != null && lng != null ? `${lat},${lng}` : encodeURIComponent(address)}`;
 
-export default function PartnerJobCard({ job }: { job: PartnerJob }) {
+export default function PartnerJobCard({ job, partnerId }: { job: PartnerJob; partnerId?: string | null }) {
   const delivery = job.status === "in_transit";
 
   return (
@@ -75,6 +76,7 @@ export default function PartnerJobCard({ job }: { job: PartnerJob }) {
         <Button asChild variant="accent" className="rounded-lg text-xs px-2"><a href={job.delivery_location ? directionsUrl(job.delivery_location, job.delivery_latitude, job.delivery_longitude) : directionsUrl(job.pickup_location, job.pickup_latitude, job.pickup_longitude)} target="_blank" rel="noopener noreferrer"><Navigation />Navigate to Drop-off</a></Button>
       </div>
       <BookingHandover bookingId={job.id} role="partner" />
+      <LuggagePhotos bookingId={job.id} status={job.status} partnerId={partnerId} />
     </article>
   );
 }

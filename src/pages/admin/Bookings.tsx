@@ -21,6 +21,7 @@ import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import DispatchPartnerModal from "@/components/DispatchPartnerModal";
 import BookingHandover from "@/components/BookingHandover";
+import LuggagePhotos from "@/components/LuggagePhotos";
 import {
   AdminPageHeader,
   STATUS_ORDER,
@@ -206,6 +207,7 @@ const AdminBookingsPage = () => {
 
             <div className="p-6 space-y-6 text-sm">
               <BookingHandover bookingId={detail.id} role="admin" />
+              <LuggagePhotos key={detail.id} bookingId={detail.id} status={detail.status} />
               <div className="flex items-center justify-between gap-3">
                 <StatusPill status={detail.status} />
                 <Select
