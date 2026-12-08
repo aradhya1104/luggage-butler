@@ -25,6 +25,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           email: string
           full_name?: string | null
@@ -60,6 +61,7 @@ export type Database = {
           verified_at: string | null
           verified_by: string | null
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           booking_id: string
@@ -109,6 +111,7 @@ export type Database = {
           note: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           booking_id: string
           created_at?: string
@@ -156,6 +159,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           assigned_partner_id?: string | null
@@ -232,6 +236,7 @@ export type Database = {
           vehicle_type: string
           verification_status: string
         }
+        ComputedFields: never
         Insert: {
           account_status?: string
           address?: string | null
@@ -286,6 +291,7 @@ export type Database = {
           partner_id: string | null
           stage: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           booking_id: string
@@ -322,6 +328,7 @@ export type Database = {
           message: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           booking_id: string
           created_at?: string
@@ -353,6 +360,7 @@ export type Database = {
           lockout_seconds: number
           max_attempts: number
         }
+        ComputedFields: never
         Insert: {
           expiry_seconds?: number
           id?: boolean
@@ -377,6 +385,7 @@ export type Database = {
           review_status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           doc_type: string
@@ -415,6 +424,7 @@ export type Database = {
           razorpay_order_id: string | null
           razorpay_payment_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_id: string
@@ -446,6 +456,7 @@ export type Database = {
           razorpay_signature: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           booking_id: string
@@ -486,6 +497,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string
@@ -513,6 +525,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -565,7 +578,7 @@ export type Database = {
         }[]
       }
       get_partner_job_customers: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           booking_id: string
           full_name: string
