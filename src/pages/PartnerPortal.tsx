@@ -411,6 +411,27 @@ const PartnerPortal = () => {
         ) : (
           <>
             {partner.account_status !== "active" && <div className="rounded-lg border border-warning/30 bg-warning/5 p-3 text-sm text-foreground"><p className="font-semibold capitalize">Account {partner.account_status}</p><p className="mt-1 text-xs text-muted-foreground">{partner.account_status === "pending" ? "Your registration is awaiting review." : "Contact Luggo to check your account status."}</p></div>}
+            <section aria-label="My profile" className="rounded-lg bg-card p-4 shadow-md flex items-center gap-4">
+              <Avatar className="h-16 w-16 shrink-0">
+                {photoUrl && <AvatarImage src={photoUrl} alt={`${partner.full_name} profile photo`} />}
+                <AvatarFallback className="text-xl">{partner.full_name.charAt(0)}</AvatarFallback>
+              </Avatar>
+              <div className="min-w-0 flex-1">
+                <p className="text-[10px] font-bold uppercase text-accent">My profile</p>
+                <p className="font-bold text-foreground truncate">{partner.full_name}</p>
+                <p className="text-xs font-mono text-muted-foreground">{partner.partner_code} · {partner.mobile}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <Button variant="outline" size="sm" asChild disabled={photoUploading}>
+                    <label className="cursor-pointer">
+                      {photoUploading ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Camera className="h-4 w-4 mr-1" />}
+                      {photoUploading ? "Uploading…" : photoUrl ? "Change photo" : "Upload photo"}
+                      <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" disabled={photoUploading} onChange={(e) => { const file = e.target.files?.[0]; if (file) void uploadPhoto(file); e.target.value = ""; }} />
+                    </label>
+                  </Button>
+                  <Button variant="ghost" size="sm" onClick={() => setShowProfile(true)}><UserRound className="h-4 w-4 mr-1" />Edit details</Button>
+                </div>
+              </div>
+            </section>
             <div className="grid grid-cols-2 gap-3">
               {[["Today's pickups", jobs.filter((j) => j.pickup_date === today && j.status !== "cancelled").length], ["Today's deliveries", jobs.filter((j) => j.drop_off_date === today && j.status !== "cancelled").length]].map(([label, value], index) => <div key={label} className="rounded-lg bg-card px-4 py-4 text-center shadow-md"><p className="text-[10px] font-bold uppercase text-muted-foreground">{label}</p><p className={`mt-1 text-2xl font-extrabold ${index === 0 ? "text-accent" : "text-foreground"}`}>{value}</p></div>)}
             </div>
